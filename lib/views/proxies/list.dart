@@ -681,6 +681,11 @@ class _GroupIcon extends ConsumerWidget {
     final iconStyle = ref.watch(
       proxiesStyleSettingProvider.select((state) => state.iconStyle),
     );
+    if (src.isEmpty || iconStyle == ProxiesIconStyle.hidden) {
+      // Lines the title up with the proxy card names below, which sit at the
+      // row inset plus the card padding.
+      return const SizedBox(width: 4);
+    }
     return switch (iconStyle) {
       ProxiesIconStyle.filled => LayoutBuilder(
         builder: (_, constraints) {
