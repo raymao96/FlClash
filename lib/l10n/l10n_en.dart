@@ -147,6 +147,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zhCN => 'Simplified Chinese';
 
   @override
+  String get zhTW => 'Traditional Chinese';
+
+  @override
   String get theme => 'Theme';
 
   @override

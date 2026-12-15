@@ -147,6 +147,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get zhCN => '중국어 간체';
 
   @override
+  String get zhTW => '중국어 번체';
+
+  @override
   String get theme => '테마';
 
   @override

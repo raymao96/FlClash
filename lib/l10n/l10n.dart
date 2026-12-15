@@ -106,6 +106,7 @@ abstract class AppLocalizations {
     Locale('ko'),
     Locale('ru'),
     Locale('zh'),
+    Locale('zh', 'TW'),
   ];
 
   /// No description provided for @rule.
@@ -383,6 +384,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Simplified Chinese'**
   String get zhCN;
+
+  /// No description provided for @zhTW.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Chinese'**
+  String get zhTW;
 
   /// No description provided for @theme.
   ///
@@ -7556,6 +7563,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'zh':
+      {
+        switch (locale.countryCode) {
+          case 'TW':
+            return AppLocalizationsZhTw();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en':
