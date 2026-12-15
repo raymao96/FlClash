@@ -147,6 +147,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get zhCN => '簡体字中国語';
 
   @override
+  String get zhTW => '繁体字中国語';
+
+  @override
   String get theme => 'テーマ';
 
   @override
