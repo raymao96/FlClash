@@ -12,6 +12,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter/services.dart';
@@ -57,9 +58,11 @@ class Application extends ConsumerStatefulWidget {
   ConsumerState<Application> createState() => ApplicationState();
 }
 
-class ApplicationState extends ConsumerState<Application> {
+class ApplicationState extends ConsumerState<Application>
+    with WidgetsBindingObserver {
   Timer? _autoUpdateProfilesTaskTimer;
   bool _preHasVpn = false;
+  late List<Locale> _systemLocales;
   // Windows can only watch SIGINT and SIGHUP.
   final _terminateSignals = system.isDesktop && !system.isWindows
       ? ProcessSignal.sigterm.watch()
@@ -68,6 +71,8 @@ class ApplicationState extends ConsumerState<Application> {
   @override
   void initState() {
     super.initState();
+    _systemLocales = WidgetsBinding.instance.platformDispatcher.locales;
+    WidgetsBinding.instance.addObserver(this);
     SystemNavigator.setFrameworkHandlesBack(true);
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
       if (globalState.navigatorKey.currentContext != null) {
@@ -145,11 +150,27 @@ class ApplicationState extends ConsumerState<Application> {
   }
 
   @override
+  void didChangeLocales(List<Locale>? locales) {
+    final nextLocales =
+        locales ?? WidgetsBinding.instance.platformDispatcher.locales;
+    if (listEquals(_systemLocales, nextLocales)) {
+      return;
+    }
+    setState(() {
+      _systemLocales = nextLocales;
+    });
+  }
+
+  @override
   Widget build(context) {
     return Consumer(
       builder: (_, ref, child) {
         final locale = ref.watch(
           appSettingProvider.select((state) => state.locale),
+        );
+        final resolvedLocale = resolveAppLocale(
+          getLocaleForString(locale),
+          _systemLocales,
         );
         final themeProps = ref.watch(themeSettingProvider);
         final textScale = themeProps.textScale;
@@ -171,7 +192,7 @@ class ApplicationState extends ConsumerState<Application> {
             );
           },
           title: appName,
-          locale: getLocaleForString(locale),
+          locale: resolvedLocale,
           supportedLocales: AppLocalizations.supportedLocales,
           themeMode: themeProps.themeMode,
           theme: watchAppTheme(ref, Brightness.light),
@@ -208,6 +229,7 @@ class ApplicationState extends ConsumerState<Application> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     linkManager.destroy();
     _autoUpdateProfilesTaskTimer?.cancel();
     super.dispose();

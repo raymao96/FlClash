@@ -25,4 +25,117 @@ void main() {
       isFalse,
     );
   });
+
+  group('resolveAppLocale', () {
+    test('maps Hans script to Simplified Chinese even for TW region', () {
+      expect(
+        resolveAppLocale(null, const [
+          Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hans',
+            countryCode: 'CN',
+          ),
+        ]),
+        const Locale('zh'),
+      );
+      expect(
+        resolveAppLocale(null, const [
+          Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hans',
+            countryCode: 'TW',
+          ),
+        ]),
+        const Locale('zh'),
+      );
+    });
+
+    test('maps only TW Traditional Chinese to zh_TW', () {
+      expect(
+        resolveAppLocale(null, const [
+          Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hant',
+            countryCode: 'TW',
+          ),
+        ]),
+        const Locale('zh', 'TW'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('zh', 'TW')]),
+        const Locale('zh', 'TW'),
+      );
+      expect(
+        resolveAppLocale(null, const [
+          Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hant',
+            countryCode: 'HK',
+          ),
+        ]),
+        const Locale('zh'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('zh', 'CN')]),
+        const Locale('zh'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('zh', 'SG')]),
+        const Locale('zh'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('zh', 'MO')]),
+        const Locale('zh'),
+      );
+    });
+
+    test('resolves non-Chinese locales and falls back to en', () {
+      expect(
+        resolveAppLocale(null, const [Locale('en', 'US')]),
+        const Locale('en'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('de', 'DE'), Locale('ja', 'JP')]),
+        const Locale('ja'),
+      );
+      expect(
+        resolveAppLocale(null, const [Locale('de', 'DE')]),
+        const Locale('en'),
+      );
+      expect(resolveAppLocale(null, const []), const Locale('en'));
+    });
+
+    test('savedLocale overrides system locales', () {
+      expect(
+        resolveAppLocale(const Locale('zh', 'TW'), const [
+          Locale.fromSubtags(
+            languageCode: 'zh',
+            scriptCode: 'Hans',
+            countryCode: 'CN',
+          ),
+        ]),
+        const Locale('zh', 'TW'),
+      );
+      expect(
+        resolveAppLocale(const Locale('en'), const [Locale('zh', 'TW')]),
+        const Locale('en'),
+      );
+      expect(
+        resolveAppLocale(const Locale('zh'), const [Locale('zh', 'TW')]),
+        const Locale('zh'),
+      );
+    });
+
+    test('loadAppLocalizations normalizes zh-Hans-TW to zh', () {
+      final loaded = loadAppLocalizations(
+        const Locale.fromSubtags(
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'TW',
+        ),
+      );
+      expect(loaded.localeName, 'zh');
+      expect(currentAppLocalizations.localeName, 'zh');
+    });
+  });
 }

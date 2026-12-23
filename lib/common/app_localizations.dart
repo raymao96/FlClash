@@ -14,10 +14,39 @@ var _currentLocale = const Locale('en');
 AppLocalizations get currentAppLocalizations =>
     lookupAppLocalizations(_currentLocale);
 
+Locale resolveAppLocale(Locale? savedLocale, List<Locale> systemLocales) {
+  if (savedLocale != null) {
+    return basicLocaleListResolution(
+      [savedLocale],
+      AppLocalizations.supportedLocales,
+    );
+  }
+  for (final locale in systemLocales) {
+    if (locale.languageCode == 'zh') {
+      if (locale.scriptCode == 'Hans') {
+        return const Locale('zh');
+      }
+      if (locale.countryCode == 'TW' &&
+          (locale.scriptCode == 'Hant' || locale.scriptCode == null)) {
+        return const Locale('zh', 'TW');
+      }
+      return const Locale('zh');
+    }
+    final hasLanguageMatch = AppLocalizations.supportedLocales.any(
+      (supported) => supported.languageCode == locale.languageCode,
+    );
+    if (hasLanguageMatch) {
+      return basicLocaleListResolution(
+        [locale],
+        AppLocalizations.supportedLocales,
+      );
+    }
+  }
+  return const Locale('en');
+}
+
 AppLocalizations loadAppLocalizations(Locale locale) {
-  _currentLocale = AppLocalizations.delegate.isSupported(locale)
-      ? locale
-      : const Locale('en');
+  _currentLocale = resolveAppLocale(null, [locale]);
   Intl.defaultLocale = Intl.canonicalizedLocale(_currentLocale.toString());
   return lookupAppLocalizations(_currentLocale);
 }
